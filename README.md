@@ -6,7 +6,6 @@ Shared standards submodule for .NET projects. Contains:
 |---|---|
 | `CLAUDE.md` | Claude Code instructions — coding conventions, build commands, workflow rules |
 | `.editorconfig` | Editor formatting rules and Roslyn analyzer severity overrides |
-| `Directory.Build.props` | MSBuild properties: nullable, warnings-as-errors, deterministic builds |
 | `global.json` | .NET SDK version pin with roll-forward policy |
 | `nuget.config` | NuGet package sources and source mapping |
 
@@ -27,20 +26,6 @@ This creates a `standards/` folder tracked as a submodule.
 ## Wiring up the files
 
 Each file must be reachable from the repo root so that the relevant tooling picks it up automatically. The approach differs by file type.
-
-### Directory.Build.props
-
-MSBuild supports native imports, so no symlink is needed. Create a thin `Directory.Build.props` at your repo root that delegates to the submodule:
-
-```xml
-<Project>
-  <Import Project="standards/Directory.Build.props" />
-
-  <!-- repo-specific overrides below -->
-</Project>
-```
-
-MSBuild walks up the directory tree and picks up the first `Directory.Build.props` it finds, so this applies to every project in the tree automatically.
 
 ### .editorconfig
 

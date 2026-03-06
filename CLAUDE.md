@@ -1,8 +1,8 @@
 ## Code Style & Linting
 
 Style is enforced by Roslyn analyzers and `dotnet format`.
-Rules are defined in `.editorconfig` and `Directory.Build.props` at the repo root.
-Read both files before writing any code.
+Rules are defined in `.editorconfig` at the repo root.
+Read it before writing any code.
 
 ### Build configuration
 - `Nullable` is enabled — all code must be null-safe
