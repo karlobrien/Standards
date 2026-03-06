@@ -26,49 +26,11 @@ This creates a `standards/` folder tracked as a submodule.
 
 ## Wiring up the files
 
-Each file needs to be referenced or symlinked from the repo root so that tools pick it up automatically.
-
-### CLAUDE.md
-
-Symlink or copy to your repo root:
-
-```bash
-# Linux / macOS
-ln -s standards/CLAUDE.md CLAUDE.md
-
-# Windows (PowerShell, run as admin or with Developer Mode enabled)
-New-Item -ItemType SymbolicLink -Path CLAUDE.md -Target standards\CLAUDE.md
-```
-
-Claude Code reads `CLAUDE.md` from the project root automatically.
-
-### .editorconfig
-
-Symlink to your repo root so IDEs and `dotnet format` pick it up:
-
-```bash
-# Linux / macOS
-ln -s standards/.editorconfig .editorconfig
-
-# Windows (PowerShell)
-New-Item -ItemType SymbolicLink -Path .editorconfig -Target standards\.editorconfig
-```
-
-If your project already has an `.editorconfig`, merge the relevant sections or replace it with a symlink.
+Each file must be reachable from the repo root so that the relevant tooling picks it up automatically. The approach differs by file type.
 
 ### Directory.Build.props
 
-Symlink to your repo root so MSBuild picks it up for every project in the tree:
-
-```bash
-# Linux / macOS
-ln -s standards/Directory.Build.props Directory.Build.props
-
-# Windows (PowerShell)
-New-Item -ItemType SymbolicLink -Path Directory.Build.props -Target standards\Directory.Build.props
-```
-
-If your repo already has a `Directory.Build.props`, import the shared one from it:
+MSBuild supports native imports, so no symlink is needed. Create a thin `Directory.Build.props` at your repo root that delegates to the submodule:
 
 ```xml
 <Project>
@@ -78,34 +40,47 @@ If your repo already has a `Directory.Build.props`, import the shared one from i
 </Project>
 ```
 
-### global.json
+MSBuild walks up the directory tree and picks up the first `Directory.Build.props` it finds, so this applies to every project in the tree automatically.
 
-Symlink to your repo root:
+### .editorconfig
+
+EditorConfig has no import mechanism. Copy the file to your repo root:
 
 ```bash
-# Linux / macOS
-ln -s standards/global.json global.json
-
-# Windows (PowerShell)
-New-Item -ItemType SymbolicLink -Path global.json -Target standards\global.json
+cp standards/.editorconfig .editorconfig
 ```
 
-Update the `version` field to the SDK your projects require. The `rollForward: latestMinor`
-policy means any newer minor SDK in the same major band is accepted.
+When updating the submodule, re-copy if the shared rules have changed. If your repo has its own overrides, keep them in your `.editorconfig` below the copied block and note which sections are local additions.
+
+### global.json
+
+`global.json` has no import mechanism. Copy it to your repo root and set the SDK version your projects require:
+
+```bash
+cp standards/global.json global.json
+```
+
+The `rollForward: latestMinor` policy accepts any newer minor SDK in the same major band, so you only need to update `version` when moving to a new major.
 
 ### nuget.config
 
-Symlink to your repo root:
+`nuget.config` has no import mechanism. Copy it to your repo root:
 
 ```bash
-# Linux / macOS
-ln -s standards/nuget.config nuget.config
-
-# Windows (PowerShell)
-New-Item -ItemType SymbolicLink -Path nuget.config -Target standards\nuget.config
+cp standards/nuget.config nuget.config
 ```
 
 Uncomment the internal feed blocks if your organisation uses a private NuGet feed.
+
+### CLAUDE.md
+
+Copy to your repo root so Claude Code picks it up automatically:
+
+```bash
+cp standards/CLAUDE.md CLAUDE.md
+```
+
+Add any repo-specific instructions below the copied content.
 
 ---
 
