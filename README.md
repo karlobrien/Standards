@@ -6,6 +6,7 @@ Shared standards submodule for .NET projects. Contains:
 |---|---|
 | `CLAUDE.md` | Claude Code instructions — coding conventions, build commands, workflow rules |
 | `.editorconfig` | Editor formatting rules and Roslyn analyzer severity overrides |
+| `Directory.Build.props` | MSBuild properties: nullable, warnings-as-errors, deterministic builds |
 | `global.json` | .NET SDK version pin with roll-forward policy |
 | `nuget.config` | NuGet package sources and source mapping |
 
@@ -53,13 +54,28 @@ ln -s standards/.editorconfig .editorconfig
 New-Item -ItemType SymbolicLink -Path .editorconfig -Target standards\.editorconfig
 ```
 
-If your project already has an `.editorconfig`, you can instead add an import at the top:
+If your project already has an `.editorconfig`, merge the relevant sections or replace it with a symlink.
 
-```ini
-root = true
+### Directory.Build.props
 
-# Import shared standards (editorconfig does not support includes natively;
-# use a symlink or copy relevant sections instead)
+Symlink to your repo root so MSBuild picks it up for every project in the tree:
+
+```bash
+# Linux / macOS
+ln -s standards/Directory.Build.props Directory.Build.props
+
+# Windows (PowerShell)
+New-Item -ItemType SymbolicLink -Path Directory.Build.props -Target standards\Directory.Build.props
+```
+
+If your repo already has a `Directory.Build.props`, import the shared one from it:
+
+```xml
+<Project>
+  <Import Project="standards/Directory.Build.props" />
+
+  <!-- repo-specific overrides below -->
+</Project>
 ```
 
 ### global.json
